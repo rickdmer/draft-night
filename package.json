@@ -1,0 +1,23 @@
+{
+  "name": "draft-night",
+  "version": "1.0.0",
+  "description": "Run Magic: The Gathering draft and prerelease nights at home.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rickdmer/draft-night.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rickdmer/draft-night/issues"
+  },
+  "homepage": "https://github.com/rickdmer/draft-night#readme",
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  },
+  "private": true,
+  "type": "module"
+}

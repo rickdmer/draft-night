@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-palette="abyss">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game · Draft night</title>
+<meta name="theme-color" content="#0b3a4a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--hi2)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--hi1)" transform="rotate(8 20 14)"/></svg>Draft night</a>
+      <nav class="nav"><a href="/">Home</a><a href="/new">New game</a><a href="/rules">Rules</a></nav>
+    </div>
+    <div class="hgrid top-align">
+      <div>
+        <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="chip live" id="phase">Loading</span><span class="chip" id="codechip"></span><span class="chip" id="hostchip" hidden>You're the host</span></p>
+        <h1 id="title">Loading game…</h1>
+        <p class="lead" id="sub"></p>
+        <div class="btns" id="sharebtns" hidden><button class="btn pri" data-act="share">Share link</button><button class="btn" data-act="qr" aria-expanded="false">QR code</button></div>
+        <div id="qr" class="btns" hidden></div>
+        <div id="mebar" style="margin-top:18px"></div>
+      </div>
+      <div class="sect">
+        <div class="timer" id="timer" aria-live="polite"></div>
+        <div id="diagram"><svg id="tbl" viewBox="0 0 340 340" role="img" aria-label="Table diagram"></svg><p class="small" id="tcap" style="text-align:center;color:var(--heroMute);margin:6px auto 0;max-width:30em"></p></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band"><div class="wrap sect" id="main"></div></section>
+  <section class="band alt" id="standSec" hidden><div class="wrap" id="stand"></div></section>
+  <section class="band">
+    <div class="wrap sect">
+      <details class="panel" id="hostP" hidden><summary>Host controls</summary><div id="hostc"></div></details>
+      <details class="panel" id="planP"><summary>Plan for tonight</summary><div id="plan"></div></details>
+    </div>
+  </section>
+</main>
+<footer class="band foot"><div class="wrap">Updates every few seconds. Unofficial fan tool. Magic: The Gathering is a trademark of Wizards of the Coast.</div></footer>
+<script type="module" src="/js/game.js"></script>
+</body>
+</html>
