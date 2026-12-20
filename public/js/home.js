@@ -1,4 +1,4 @@
-import { $, esc, myGames, forgetGame, hostKey } from './ui.js';
+import { $, esc, myGames, forgetGame, hostKey, reveal } from './ui.js';
 
 function codeFrom(text) {
   const t = text.trim();
@@ -16,11 +16,12 @@ function render() {
   const list = myGames();
   $('#mine').hidden = !list.length;
   $('#mylist').innerHTML = list.map(g => `
-    <div class="card">
+    <div class="card" data-k="g:${esc(g.id)}">
       <h3><a href="/game?game=${esc(g.id)}">${esc(g.set)}</a></h3>
       <p class="mute small">${g.format === 'sealed' ? 'Prerelease sealed' : 'Draft'} · ${new Date(g.created).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} · code ${esc(g.id)}${hostKey(g.id) ? ' · you host' : ''}</p>
       <div class="btns tight"><a class="btn sm" href="/game?game=${esc(g.id)}">Open</a><button class="btn sm" data-forget="${esc(g.id)}">Remove from list</button></div>
     </div>`).join('');
+  reveal($('#mylist'));
 }
 
 document.addEventListener('click', e => {

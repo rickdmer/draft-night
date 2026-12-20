@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
+<script>(function(){var d=document.documentElement,done=false;function go(){if(!done){done=true;d.classList.remove('pre')}}d.classList.add('pre');setTimeout(go,900);if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('700 1em Fraunces'),document.fonts.load('400 1em Figtree'),document.fonts.load('700 1em Figtree')]).then(go,go)}else go()})()</script>
 </head>
 <body>
 <header class="hero">
@@ -34,7 +35,10 @@
         <h2>The night</h2>
         <div>
           <label class="f" for="setpick">Set</label>
-          <select id="setpick"></select>
+          <div class="combo">
+            <input type="text" id="setpick" role="combobox" aria-expanded="false" aria-controls="setlist" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+            <ul id="setlist" role="listbox" aria-label="Sets" hidden></ul>
+          </div>
         </div>
         <div id="otherWrap" hidden><label class="f" for="set">Set name</label><input type="text" id="set" maxlength="60" placeholder="e.g. a cube or an older set"></div>
         <p class="mute small" id="setNote" hidden></p>

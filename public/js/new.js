@@ -1,24 +1,101 @@
-import { $, esc, api, store, rememberGame, syncSeg } from './ui.js';
+import { $, $$, esc, api, store, rememberGame, syncSeg, reveal } from './ui.js';
 import { defaults, cleanSettings, packPlan, roundsFor, timeline, clock, availableSets, isPrereleaseSeason, localISO, autoPrizes, pickFor } from './core.js';
 
 const today = localISO();
 const sets = availableSets(today);
-const OTHER = '__other';
+const OTHER_LABEL = 'Other set…';
 const last = store.get('dn:lastSettings', {});
 const S = { ...defaults(), ...cleanSettings(last), set: sets[0]?.name || defaults().set };
 let formatTouched = false;
 
 const fmtDate = iso => new Date(`${iso}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
-$('#setpick').innerHTML = sets.map((s, i) => {
-  const tag = isPrereleaseSeason(s, today) ? (today < s.prerelease ? ` (prerelease ${fmtDate(s.prerelease)})` : ' (prerelease now)') : i === 0 ? ' (newest)' : '';
-  return `<option value="${esc(s.name)}">${esc(s.name)}${tag}</option>`;
-}).join('') + `<option value="${OTHER}">Other set…</option>`;
+const tagFor = (s, i) => isPrereleaseSeason(s, today) ? (today < s.prerelease ? `Prerelease ${fmtDate(s.prerelease)}` : 'Prerelease now') : i === 0 ? 'Newest' : '';
+const ITEMS = sets.map((s, i) => ({ name: s.name, tag: tagFor(s, i) }));
 
-const fields = ['start', 'cutoff', 'packs', 'perDrafter', 'pool', 'roundMin', 'notes'];
-function fill() {
-  fields.forEach(k => { const el = $('#' + k); if (document.activeElement !== el) el.value = S[k]; });
-  $('#bring').checked = S.bring;
+// ---------- set picker: a combobox you can type into to filter ----------
+
+const box = $('#setpick'), list = $('#setlist');
+let matches = [], active = 0, otherMode = false;
+const norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+const shown = () => (otherMode ? OTHER_LABEL : S.set);
+
+function paint() {
+  list.innerHTML = matches.map((x, i) => `<li role="option" id="opt${i}" data-i="${i}" aria-selected="${i === active}"${x.other ? ' class="other"' : ''}><span>${esc(x.name)}</span>${x.tag ? `<small>${esc(x.tag)}</small>` : ''}</li>`).join('');
+  box.setAttribute('aria-activedescendant', matches.length ? `opt${active}` : '');
+  $(`#opt${active}`)?.scrollIntoView({ block: 'nearest' });
 }
+
+function open(query) {
+  const q = norm(query);
+  if (q) {
+    matches = ITEMS.filter(x => norm(x.name).includes(q));
+    // Nothing matches: treat what they typed as the set's name.
+    if (!matches.length) { useOther(query.trim()); return; }
+    active = 0;
+  } else {
+    matches = [...ITEMS, { name: OTHER_LABEL, other: true }];
+    active = otherMode ? matches.length - 1 : Math.max(0, matches.findIndex(x => x.name === S.set));
+  }
+  list.hidden = false;
+  box.setAttribute('aria-expanded', 'true');
+  paint();
+}
+
+function close() {
+  list.hidden = true;
+  box.setAttribute('aria-expanded', 'false');
+  box.removeAttribute('aria-activedescendant');
+}
+
+function choose(item) {
+  if (item.other) { useOther($('#set').value || ''); return; }
+  otherMode = false;
+  S.set = item.name;
+  box.value = item.name;
+  close();
+  setChosen(item.name);
+  render();
+}
+
+function useOther(name) {
+  otherMode = true;
+  close();
+  box.value = OTHER_LABEL;
+  S.set = name;
+  setChosen(null);
+  const inp = $('#set');
+  inp.value = name;
+  inp.focus();
+  inp.setSelectionRange(name.length, name.length);
+  render();
+}
+
+box.addEventListener('focus', () => { box.select(); open(''); });
+box.addEventListener('click', () => { if (list.hidden) { box.select(); open(''); } });
+box.addEventListener('input', () => open(box.value));
+box.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (list.hidden) { open(''); return; }
+    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+    paint();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!list.hidden && matches[active]) choose(matches[active]);
+  } else if (e.key === 'Escape') {
+    close(); box.value = shown(); box.select();
+  }
+});
+box.addEventListener('blur', () => setTimeout(() => {
+  if (document.activeElement === box) return;
+  close();
+  if (!otherMode || box.value !== OTHER_LABEL) box.value = shown();
+}, 0));
+list.addEventListener('mousedown', e => e.preventDefault());
+list.addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) choose(matches[Number(li.dataset.i)]);
+});
 
 function setChosen(name) {
   const known = sets.find(s => s.name === name);
@@ -31,11 +108,20 @@ function setChosen(name) {
   } else note.hidden = true;
 }
 
+// ---------- the rest of the form ----------
+
+const fields = ['start', 'cutoff', 'packs', 'perDrafter', 'pool', 'roundMin', 'notes'];
+function fill() {
+  fields.forEach(k => { const el = $('#' + k); if (document.activeElement !== el) el.value = S[k]; });
+  $('#bring').checked = S.bring;
+}
+
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 
 function render() {
   syncSeg(document, S);
+  $$('[data-packs]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.packs) === S.packs)));
   const draft = S.format === 'draft';
   $('#pickWrap').hidden = $('#perWrap').hidden = !draft;
   $('#bringWrap').hidden = draft;
@@ -51,7 +137,7 @@ function render() {
   const figs = p.mode === 'bring'
     ? [[S.pool, 'packs each'], [n, 'kits'], [roundsFor(g, n), 'rounds']]
     : [[p.each, draft ? 'packs per drafter' : 'packs each'], [p.used, 'packs opened'], [p.left < 0 ? `−${-p.left}` : p.left, p.left < 0 ? 'packs short' : 'left for prizes']];
-  $('#figs').innerHTML = figs.map(([a, b]) => `<div style="text-align:center"><b style="display:block;font:800 clamp(30px,5vw,46px)/1 Fraunces,Georgia,serif;color:var(--gold)">${esc(a)}</b><span class="small" style="color:var(--heroMute)">${esc(b)}</span></div>`).join('');
+  $('#figs').innerHTML = figs.map(([a, b], i) => `<div style="text-align:center" data-k="fig${i}"><b style="display:block;font:800 clamp(30px,5vw,46px)/1 Fraunces,Georgia,serif;color:var(--gold)">${esc(a)}</b><span class="small" style="color:var(--heroMute)">${esc(b)}</span></div>`).join('');
 
   let verdict, cards = [];
   if (p.mode === 'bring') {
@@ -69,24 +155,19 @@ function render() {
   cards.push(['Prizes', prizes.length ? prizes.map((x, i) => `${ORD[i]} ${x}`).join(' · ') : 'No leftover packs. Everyone keeps what they open.']);
   cards.push(['Byes', n % 2 ? 'Odd count: one player sits out each round with a free 2–0 win. Round 1 goes to the last to arrive.' : 'Even count: no byes unless someone is late or drops.']);
   $('#verdict').textContent = verdict;
-  $('#plancards').innerHTML = cards.map(([h, t, w]) => `<div class="${w ? 'card warn' : 'stack'}" style="gap:4px"><h3>${h}</h3><p>${esc(t)}</p></div>`).join('');
+  $('#plancards').innerHTML = cards.map(([h, t, w]) => `<div class="${w ? 'card warn' : 'stack'}" style="gap:4px" data-k="pc:${h}"><h3>${h}</h3><p>${esc(t)}</p></div>`).join('');
 
   $('#counts tbody').innerHTML = [4, 5, 6, 7, 8].map(k => {
     const q = packPlan(g, k, 0);
-    return `<tr${k === n ? ' style="font-weight:700;background:var(--soft)"' : ''}><td data-l="Players">${k}</td><td data-l="Pick">${draft ? (pickFor(g, k) === 2 ? 'Two' : 'One') : 'Sealed'}</td><td class="num" data-l="Opened">${q.mode === 'bring' ? '—' : q.used}</td><td class="num" data-l="Left">${q.mode === 'bring' ? '—' : q.ok ? q.left : `<span class="err">short ${-q.left}</span>`}</td><td data-l="Rounds">${roundsFor(g, k)}${k % 2 ? ' + bye' : ''}</td></tr>`;
+    return `<tr data-k="row${k}"${k === n ? ' style="font-weight:700;background:var(--soft)"' : ''}><td data-l="Players">${k}</td><td data-l="Pick">${draft ? (pickFor(g, k) === 2 ? 'Two' : 'One') : 'Sealed'}</td><td class="num" data-l="Opened">${q.mode === 'bring' ? '—' : q.used}</td><td class="num" data-l="Left">${q.mode === 'bring' ? '—' : q.ok ? q.left : `<span class="err">short ${-q.left}</span>`}</td><td data-l="Rounds">${roundsFor(g, k)}${k % 2 ? ' + bye' : ''}</td></tr>`;
   }).join('');
 
   const st = timeline({ ...g, expected: n });
   const tot = st.reduce((a, s) => a + s.min, 0);
-  $('#tl').innerHTML = st.map(s => `<div class="row"><span>${s.label}<small>${clock(S.start, s.at)} – ${clock(S.start, s.at + s.min)}</small></span><div class="bar"><i class="${s.play ? 'g' : ''}" style="left:${(s.at / tot) * 100}%;width:${(s.min / tot) * 100}%"></i></div></div>`).join('') + `<p class="mute small">Done around ${clock(S.start, tot)}.</p>`;
-}
+  $('#tl').innerHTML = st.map(s => `<div class="row" data-k="tl:${s.label}"><span>${s.label}<small>${clock(S.start, s.at)} – ${clock(S.start, s.at + s.min)}</small></span><div class="bar"><i class="${s.play ? 'g' : ''}" style="left:${(s.at / tot) * 100}%;width:${(s.min / tot) * 100}%"></i></div></div>`).join('') + `<p class="mute small">Done around ${clock(S.start, tot)}.</p>`;
 
-$('#setpick').addEventListener('change', e => {
-  const v = e.target.value;
-  if (v === OTHER) { S.set = $('#set').value.trim(); setChosen(null); $('#set').focus(); }
-  else { S.set = v; setChosen(v); }
-  render();
-});
+  ['#figs', '#plancards', '#counts', '#tl'].forEach(sel => reveal($(sel)));
+}
 
 document.addEventListener('click', e => {
   const sb = e.target.closest('.seg[data-k] button');
@@ -103,6 +184,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   const k = e.target.id;
+  if (k === 'setpick') return;
   if (k === 'bring') S.bring = e.target.checked;
   else if (k === 'set') S.set = e.target.value;
   else if (fields.includes(k)) {
@@ -131,7 +213,7 @@ $('#f').addEventListener('submit', async e => {
   }
 });
 
-$('#setpick').value = S.set;
+box.value = S.set;
 setChosen(S.set);
 fill();
 render();

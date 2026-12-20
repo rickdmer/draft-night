@@ -1,4 +1,4 @@
-import { $, $$, esc, api, store, hostKey, rememberGame, toast, copy, mmss } from './ui.js';
+import { $, $$, esc, api, store, hostKey, rememberGame, toast, copy, mmss, reveal, appearOnce } from './ui.js';
 import * as C from './core.js';
 
 const params = new URLSearchParams(location.search);
@@ -69,6 +69,12 @@ function render() {
   if (!editing($('#plan'))) renderPlan();
   $('#hostP').hidden = !host;
   if (host && !hostDirty && !editing($('#hostc'))) renderHost();
+  appearOnce($('#heroDyn'));
+  appearOnce($('#timer'));
+  reveal($('#mebar'));
+  reveal($('#main'));
+  if (!$('#standSec').hidden) appearOnce($('#standSec'));
+  if (host) appearOnce($('#hostP'));
 }
 
 function renderMe() {
@@ -77,7 +83,7 @@ function renderMe() {
   const running = G.phase !== 'setup';
   const canJoin = G.phase !== 'play' && G.phase !== 'done';
   if (p) {
-    el.innerHTML = `<div class="inline"><span>You're <b>${esc(p.name)}</b>${p.late && G.format === 'draft' ? ' (late arrival: sealed pool)' : ''}.</span><button class="btn sm" data-act="notme">Not you?</button></div>`;
+    el.innerHTML = `<div class="inline" data-k="me:you:${p.id}"><span>You're <b>${esc(p.name)}</b>${p.late && G.format === 'draft' ? ' (late arrival: sealed pool)' : ''}.</span><button class="btn sm" data-act="notme">Not you?</button></div>`;
     return;
   }
   const opts = G.players.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join('');
@@ -87,7 +93,7 @@ function renderMe() {
   const join = (big) => canJoin ? (big
     ? `<form class="cta" data-form="join"><label for="jname">Here to play? Add your name.</label><div class="inline"><input type="text" id="jname" maxlength="24" placeholder="Your name" autocomplete="nickname"><button class="btn pri" type="submit">Join game</button></div></form>`
     : `<form data-form="join"><label class="f" for="jname">Just arrived and not on the list?</label><div class="inline"><input type="text" id="jname" maxlength="24" placeholder="Your name" autocomplete="nickname"><button class="btn" type="submit">Join late</button></div></form>`) : '';
-  el.innerHTML = `<div class="stack">${running ? pick(true) + join(false) : join(true) + pick(false)}</div>`;
+  el.innerHTML = `<div class="stack" data-k="me:${running ? 'pick' : 'join'}">${running ? pick(true) + join(false) : join(true) + pick(false)}</div>`;
 }
 
 function renderTimer() {
@@ -119,7 +125,7 @@ function renderTimer() {
 function playerList(opts = {}) {
   const late = G.format === 'draft';
   return `<ol class="plist">${G.players.map((p, i) => `
-    <li${p.dropped ? ' style="opacity:.55"' : ''}>
+    <li data-k="p:${p.id}"${p.dropped ? ' style="opacity:.55"' : ''}>
       <span class="ord">${i + 1}.</span><span class="nm">${esc(p.name)}</span>
       ${isMe(p.id) ? '<span class="chip you">You</span>' : ''}
       ${late && p.late ? `<span class="chip">Late: ${G.pool}-pack sealed pool</span>` : ''}
@@ -137,7 +143,7 @@ const addForm = where => host ? `<form class="inline" data-form="add" data-where
 
 function matchCard(r, i, m, mine) {
   if (m.b == null) {
-    return `<div class="match${mine ? ' mine' : ''}"><div class="sides"><div class="side won" style="grid-column:1/-1"><span class="pn">${N(m.a)}${isMe(m.a) ? ' (you)' : ''}</span><span class="chip win">Bye</span><span class="small">Sits out this round with a free 2–0 win</span></div></div></div>`;
+    return `<div class="match${mine ? ' mine' : ''}" data-k="m:${r}:${i}"><div class="sides"><div class="side won" style="grid-column:1/-1"><span class="pn">${N(m.a)}${isMe(m.a) ? ' (you)' : ''}</span><span class="chip win">Bye</span><span class="small">Sits out this round with a free 2–0 win</span></div></div></div>`;
   }
   const done = m.ga != null;
   const aWon = done && m.ga > m.gb, bWon = done && m.gb > m.ga, draw = done && m.ga === m.gb;
@@ -159,7 +165,7 @@ function matchCard(r, i, m, mine) {
     const key = `${r}:${i}`;
     if (done && !mine) report = `<details class="edit" data-key="${key}"${openEdits.has(key) ? ' open' : ''}><summary>Change result</summary>${report}</details>`;
   }
-  return `<div class="match${mine ? ' mine' : ''}">
+  return `<div class="match${mine ? ' mine' : ''}" data-k="m:${r}:${i}">
     ${mine ? '<div><span class="chip you">Your match</span></div>' : ''}
     <div class="sides">${side(m.a, m.ga, aWon, bWon)}${side(m.b, m.gb, bWon, aWon)}</div>
     <p class="status">${status}${done && m.by != null ? ` Reported by ${esc(reporter(m))}.` : ''}${can && !done ? ' Tap the winner and the score.' : ''}</p>
@@ -170,19 +176,19 @@ function matchCard(r, i, m, mine) {
 function renderMain() {
   const el = $('#main');
   const n = C.active(G).length, pack = C.packPlan(G), pick = C.pickFor(G);
-  const notes = G.notes ? `<div class="card"><h3>Notes from the host</h3><p style="white-space:pre-wrap">${esc(G.notes)}</p></div>` : '';
+  const notes = G.notes ? `<div class="card" data-k="notes"><h3>Notes from the host</h3><p style="white-space:pre-wrap">${esc(G.notes)}</p></div>` : '';
   const warnCount = n < C.MIN_PLAYERS ? `<p class="err">This tool is set up for ${C.MIN_PLAYERS} to ${C.MAX_PLAYERS} players; ${n} have joined so far.</p>` : '';
-  const players = (o) => `<div class="card"><h3>Players</h3>${G.players.length ? playerList(o) : '<p class="mute">Nobody yet. Share the link or the QR code.</p>'}${addForm('main')}</div>`;
+  const players = (o) => `<div class="card" data-k="players"><h3>Players</h3>${G.players.length ? playerList(o) : '<p class="mute">Nobody yet. Share the link or the QR code.</p>'}${addForm('main')}</div>`;
   let h = '';
 
   if (G.phase === 'setup') {
     h = `<div class="two">
       <div class="sect">
-        <div class="card"><h2>Who's here</h2><p class="mute">In arrival order. ${n % 2 ? 'With an odd count, the last person on this list gets the round-1 bye.' : 'If the count ends up odd, the last to arrive takes the round-1 bye.'}</p>
+        <div class="card" data-k="setup-who"><h2>Who's here</h2><p class="mute">In arrival order. ${n % 2 ? 'With an odd count, the last person on this list gets the round-1 bye.' : 'If the count ends up odd, the last to arrive takes the round-1 bye.'}</p>
         ${G.players.length ? playerList({ controls: true, order: true, late: true, remove: true }) : '<p class="mute">Nobody yet. Share the link or the QR code.</p>'}${addForm('main')}</div>
       </div>
       <div class="sect">
-        <div class="card"><h3>${G.format === 'draft' ? 'Ready to draft?' : 'Ready to open packs?'}</h3>
+        <div class="card" data-k="setup-ready"><h3>${G.format === 'draft' ? 'Ready to draft?' : 'Ready to open packs?'}</h3>
           <p>${n} player${n === 1 ? '' : 's'}${G.format === 'draft' && C.lateCount(G) ? `, ${C.lateCount(G)} on a late sealed pool` : ''}. ${pack.mode === 'bring' ? 'Everyone opens their own kit.' : pack.ok ? `Opens ${pack.used} of ${G.packs} packs, ${pack.left} left for prizes.` : `<span class="err">Needs ${pack.used} packs; you have ${G.packs}.</span>`}</p>
           ${G.format === 'draft' && n ? `<p class="mute small">${pick === 2 ? 'Pick-Two: take two cards from each pack before passing.' : 'One card per pick.'} ${G.perDrafter} packs each. Sit wherever you like.</p>` : ''}
           ${warnCount}
@@ -195,18 +201,18 @@ function renderMain() {
     const passes = Array.from({ length: G.perDrafter }, (_, i) => `<div class="pass">${i % 2 ? ROT_CCW : ROT}<span>Pack ${i + 1}: pass ${i % 2 ? 'right (counter-clockwise)' : 'left (clockwise)'}</span></div>`).join('');
     const late = C.active(G).filter(p => p.late);
     h = `<div class="two"><div class="sect">
-      <div class="card"><h2>Draft: take ${pick === 2 ? 'two cards' : 'one card'}, then pass</h2>
+      <div class="card" data-k="draft-pass"><h2>Draft: take ${pick === 2 ? 'two cards' : 'one card'}, then pass</h2>
         <div class="passes">${passes}</div>
         <p class="mute small">${pick === 2 ? 'Take two cards from each pack before passing it on. When a pack has one card left, the next player takes it.' : "Take one card and pass. Packs come back around in small pods; that's normal."} No talking about picks.</p>
         ${host ? `<div class="btns"><button class="btn pri" data-act="startBuild">Draft's done: start deck building</button></div>` : ''}
       </div>
-      ${late.length ? `<div class="card"><h3>Late arrivals</h3><p>${late.map(p => esc(p.name)).join(', ')} ${late.length > 1 ? 'each get' : 'gets'} a ${G.pool}-pack sealed pool and builds while the draft finishes.</p></div>` : ''}
+      ${late.length ? `<div class="card" data-k="draft-late"><h3>Late arrivals</h3><p>${late.map(p => esc(p.name)).join(', ')} ${late.length > 1 ? 'each get' : 'gets'} a ${G.pool}-pack sealed pool and builds while the draft finishes.</p></div>` : ''}
     </div><div class="sect">${players({ controls: true, late: true, remove: true })}${notes}</div></div>`;
   }
 
   if (G.phase === 'build') {
     h = `<div class="two"><div class="sect">
-      <div class="card"><h2>Build your deck</h2><p>40 cards minimum. Basic lands are free; 17 lands and 23 spells is the usual start. Everything else is your sideboard, and you can swap cards between games.</p>${warnCount}
+      <div class="card" data-k="build"><h2>Build your deck</h2><p>40 cards minimum. Basic lands are free; 17 lands and 23 spells is the usual start. Everything else is your sideboard, and you can swap cards between games.</p>${warnCount}
       ${host ? `<div class="btns"><button class="btn pri" data-act="pair" ${n < 2 ? 'disabled' : ''}>Pair round 1</button></div><p class="mute small">Round 1 pairings are random.${n % 2 ? ` Odd count, so ${esc(C.active(G).at(-1)?.name)} (last to arrive) gets the bye.` : ''}</p>` : '<p class="mute small">Pairings show up here when the host starts round 1.</p>'}</div>
     </div><div class="sect">${players({ controls: true, late: true, remove: true })}${notes}</div></div>`;
   }
@@ -219,20 +225,20 @@ function renderMain() {
     if (G.phase === 'done') {
       const st = C.standings(G).filter(x => !x.dropped);
       const w = st[0];
-      parts.push(`<div class="card hl"><h2>${esc(w.name)} wins${st[1] && st[1].mp === w.mp ? ' on tiebreakers' : ''}</h2><p>${w.w}–${w.l}${w.d ? `–${w.d}` : ''} in matches. Final standings and prize packs are below.</p>${host ? '<div class="btns"><button class="btn" data-act="reopen">Reopen the event</button></div>' : ''}</div>`);
+      parts.push(`<div class="card hl" data-k="done"><h2>${esc(w.name)} wins${st[1] && st[1].mp === w.mp ? ' on tiebreakers' : ''}</h2><p>${w.w}–${w.l}${w.d ? `–${w.d}` : ''} in matches. Final standings and prize packs are below.</p>${host ? '<div class="btns"><button class="btn" data-act="reopen">Reopen the event</button></div>' : ''}</div>`);
     } else if (mineIdx >= 0) {
-      parts.push(`<h2>Your round ${r + 1}</h2>` + matchCard(r, mineIdx, R.pairs[mineIdx], true));
+      parts.push(`<h2 data-k="h-mine-${r}">Your round ${r + 1}</h2>` + matchCard(r, mineIdx, R.pairs[mineIdx], true));
     }
     const others = R.pairs.map((m, i) => (i === mineIdx && G.phase === 'play' ? '' : matchCard(r, i, m, false))).join('');
-    parts.push(`<h2>Round ${r + 1}${G.phase === 'play' ? ` of ${Math.max(total, r + 1)}` : ''}${mineIdx >= 0 && G.phase === 'play' ? ': other tables' : ''}</h2>`);
+    parts.push(`<h2 data-k="h-${r}-${mineIdx >= 0 && G.phase === 'play' ? 'o' : 'a'}">Round ${r + 1}${G.phase === 'play' ? ` of ${Math.max(total, r + 1)}` : ''}${mineIdx >= 0 && G.phase === 'play' ? ': other tables' : ''}</h2>`);
     if (others) parts.push(`<div class="ms">${others}</div>`);
     if (host && G.phase === 'play') {
-      parts.push(`<div class="btns">
+      parts.push(`<div class="btns" data-k="hb">
         ${r + 1 < total ? `<button class="btn pri" data-act="pair" ${done ? '' : 'disabled'}>Pair round ${r + 2}</button>` : `<button class="btn pri" data-act="finish" ${done ? '' : 'disabled'}>Finish the event</button><button class="btn" data-act="pair" ${done ? '' : 'disabled'}>Add an extra round</button>`}
         <button class="btn" data-act="unpair">Undo round ${r + 1} pairings</button>
         ${done ? '' : `<span class="mute small">${R.pairs.filter(m => m.ga == null).length} result(s) still to come.</span>`}</div>`);
     }
-    if (G.rnds.length > 1) parts.push(`<details class="panel"><summary>Earlier rounds</summary><div class="stack">${G.rnds.slice(0, -1).map((Rx, k) => `<h3>Round ${k + 1}</h3><div class="ms">${Rx.pairs.map((m, i) => matchCard(k, i, m, false)).join('')}</div>`).reverse().join('')}</div></details>`);
+    if (G.rnds.length > 1) parts.push(`<details class="panel" data-k="earlier"><summary>Earlier rounds</summary><div class="stack">${G.rnds.slice(0, -1).map((Rx, k) => `<h3>Round ${k + 1}</h3><div class="ms">${Rx.pairs.map((m, i) => matchCard(k, i, m, false)).join('')}</div>`).reverse().join('')}</div></details>`);
     if (notes) parts.push(notes);
     h = parts.join('');
   }
@@ -435,6 +441,7 @@ function showError(msg) {
   $('#sub').textContent = msg;
   $('#phase').textContent = 'Error';
   $('#timer').hidden = true;
+  appearOnce($('#heroDyn'));
   $('#main').innerHTML = '<div class="btns"><a class="btn pri" href="/new">Start a new game</a><a class="btn" href="/">Home</a></div>';
 }
 

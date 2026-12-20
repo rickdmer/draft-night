@@ -52,3 +52,25 @@ export const mmss = ms => {
 export function syncSeg(root, values) {
   $$('.seg[data-k]', root).forEach(g => $$('button', g).forEach(b => b.setAttribute('aria-pressed', String(String(values[g.dataset.k]) === b.dataset.v))));
 }
+
+// Fade elements in the first time they appear, so content that arrives
+// from the server or from script doesn't pop in. Anything marked with
+// data-k animates once per key; re-renders of the same key stay still.
+const seenKeys = new Set();
+export function reveal(root) {
+  const fresh = [...root.querySelectorAll('[data-k]')].filter(el => !seenKeys.has(el.dataset.k));
+  let i = 0;
+  fresh.forEach(el => {
+    seenKeys.add(el.dataset.k);
+    if (fresh.some(o => o !== el && o.contains(el))) return; // parent already animates
+    el.style.animationDelay = `${Math.min(i++, 8) * 30}ms`;
+    el.classList.add('appear');
+  });
+}
+// Fade a container in the first time it has content.
+export function appearOnce(el) {
+  if (!el || el.dataset.shown) return;
+  el.dataset.shown = '1';
+  el.classList.remove('wait');
+  el.classList.add('appear');
+}
