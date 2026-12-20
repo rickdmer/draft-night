@@ -1,6 +1,3 @@
-/* One spacing value, --gap, sets every space between the hero, cards and
-   button rows, in both directions. Colours follow the original Lorwyn
-   Eclipsed page: plum hero, gold highlights, coral accents. */
 :root{color-scheme:light dark;--gap:16px;
   --bg:light-dark(#fff6df,#150c1e);--ink:light-dark(#27152f,#f3e7fa);--mute:light-dark(#6d5776,#b7a3c4);
   --card:light-dark(#fffdf7,#21142d);--line:light-dark(#ecdcb9,#3a2949);--soft:light-dark(#fff0c2,#33204a);
@@ -16,7 +13,6 @@ p,ul,ol{margin:0}
 a{color:inherit;text-underline-offset:3px}
 .mute{color:var(--mute)}.small{font-size:14px}
 
-/* layout */
 .wrap{width:min(1180px,100%);margin-inline:auto;padding-inline:max(var(--gap),env(safe-area-inset-left,0px)) max(var(--gap),env(safe-area-inset-right,0px))}
 @media(min-width:900px){:root{--gap:20px}.wrap{padding-inline:max(32px,env(safe-area-inset-left,0px))}}
 .stack,.page,.sect,.card,.cards,.two,.hgrid{display:grid;gap:var(--gap);align-content:start}
@@ -25,7 +21,6 @@ a{color:inherit;text-underline-offset:3px}
 .two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 
-/* hero */
 .hero{background:var(--hero);color:var(--cream);padding-block:calc(env(safe-area-inset-top,0px) + var(--gap)) calc(var(--gap) * 2)}
 .hero .mute,.hero .lead{color:var(--heroMute)}
 .lead{font-size:18px;max-width:36em}
@@ -37,7 +32,6 @@ a{color:inherit;text-underline-offset:3px}
 @media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 
-/* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .hero .btn.pri{background:var(--gold);border-color:var(--gold);color:var(--plumInk)}
@@ -57,13 +51,11 @@ textarea{min-height:80px;resize:vertical}
 .inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .inline input,.inline select{flex:1 1 12em;width:auto;max-width:20em}
 
-/* the big "who are you" control */
 .cta{display:grid;gap:8px;max-width:26em}
 .cta label{font:700 19px Fraunces,Georgia,serif;color:var(--cream)}
 .cta select{min-height:56px;font-size:18px;font-weight:700;background:var(--gold);color:var(--plumInk);border:0;border-radius:12px;padding:0 16px;cursor:pointer}
 .cta input{min-height:52px;font-size:17px}
 
-/* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--gap);gap:12px}
 .card.warn{border:2px solid var(--acc)}
 .card.hl{border:2px solid var(--gold)}
@@ -75,7 +67,6 @@ textarea{min-height:80px;resize:vertical}
 .chip.win{background:var(--gold);color:var(--plumInk)}
 .err{color:var(--acc);font-weight:600}
 
-/* tables */
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -85,7 +76,6 @@ tr.me td{background:var(--soft)}
 .tb{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 @media(max-width:600px){table{font-size:14px}.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mute);font-size:13px}.stk td:empty{display:none}.stk td.num{text-align:start}}
 
-/* timeline */
 .tl{display:grid;gap:8px}
 .tl .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center}
 .tl .row small{display:block;color:var(--mute);font-size:13px}
@@ -93,19 +83,16 @@ tr.me td{background:var(--soft)}
 .tl .bar i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--mute)}
 .tl .bar i.g{background:var(--acc)}
 
-/* timer */
 .timer,.dark{display:grid;gap:6px;background:#00000030;border-radius:16px;padding:var(--gap);color:var(--cream);align-content:start}
 .dark{gap:12px}
 .timer .t{font:800 clamp(52px,10vw,84px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;color:var(--gold)}
 .timer.over .t{color:var(--coral)}
 .timer .lbl{font-weight:700}
 
-/* pass direction */
 .passes{display:grid;gap:8px}
 .pass{display:flex;align-items:center;gap:12px;font-weight:600}
 .pass svg{flex:none;color:var(--acc)}
 
-/* matches */
 .match{display:grid;gap:12px;padding:var(--gap);background:var(--card);border:1px solid var(--line);border-radius:14px}
 .match.mine{border:2px solid var(--acc)}
 .sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -129,13 +116,11 @@ details.edit>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--a
 details.edit>summary::-webkit-details-marker{display:none}
 details.edit[open]>summary{margin-bottom:10px}
 
-/* player list */
 .plist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .plist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .plist .nm{font-weight:700;flex:1 1 8em}
 .plist .ord{color:var(--mute);font-variant-numeric:tabular-nums;width:2em}
 
-/* panels */
 details.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 var(--gap)}
 details.panel>summary{cursor:pointer;font:700 19px Fraunces,Georgia,serif;padding:var(--gap) 0;list-style:none}
 details.panel>summary::-webkit-details-marker{display:none}
