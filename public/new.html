@@ -1,82 +1,86 @@
 <!doctype html>
-<html lang="en" data-palette="abyss">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>New game · Draft night</title>
-<meta name="theme-color" content="#0b3a4a">
+<meta name="theme-color" content="#3b1f4f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="band hero">
+<header class="hero">
   <div class="wrap">
     <div class="top">
-      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--hi2)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--hi1)" transform="rotate(8 20 14)"/></svg>Draft night</a>
+      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--coral)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--gold)" transform="rotate(8 20 14)"/></svg>Draft night</a>
       <nav class="nav"><a href="/">Home</a><a href="/new" aria-current="page">New game</a><a href="/rules">Rules</a></nav>
     </div>
-    <div class="hgrid">
-      <div>
+    <div class="hgrid" style="align-items:center">
+      <div class="stack">
         <h1>Set up a game</h1>
-        <p class="lead" id="headline">One box, a table of friends. Pick the format and see exactly how the packs shake out.</p>
+        <p class="lead">Pick the set and format, and see exactly how the packs shake out.</p>
       </div>
-      <div class="cards" id="figs" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+      <div class="cards" id="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
     </div>
   </div>
 </header>
 
-<main class="band">
-  <form class="wrap two" id="f" autocomplete="off">
+<main class="wrap page">
+  <form class="two" id="f" autocomplete="off">
     <div class="sect">
-      <div class="card sect">
-        <h2 style="margin:0">The night</h2>
-        <div class="field"><label class="f" for="set">Set</label><input type="text" id="set" list="sets" maxlength="60" required><datalist id="sets"></datalist></div>
-        <div class="field"><span class="f">Format</span><div class="seg" data-k="format"><button type="button" data-v="draft">Booster draft</button><button type="button" data-v="sealed">Prerelease sealed</button></div></div>
-        <div class="field"><span class="f">Players you expect (plan for this; anywhere from 4 to 8 works)</span><div class="seg" data-k="expected"><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="7">7</button><button type="button" data-v="8">8</button></div></div>
+      <div class="card">
+        <h2>The night</h2>
+        <div>
+          <label class="f" for="setpick">Set</label>
+          <select id="setpick"></select>
+        </div>
+        <div id="otherWrap" hidden><label class="f" for="set">Set name</label><input type="text" id="set" maxlength="60" placeholder="e.g. a cube or an older set"></div>
+        <p class="mute small" id="setNote" hidden></p>
+        <div><span class="f">Format</span><div class="seg" data-k="format"><button type="button" data-v="draft">Booster draft</button><button type="button" data-v="sealed">Prerelease sealed</button></div></div>
+        <div><span class="f">Players you expect (plan for this; anywhere from 4 to 8 works)</span><div class="seg" data-k="expected"><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="7">7</button><button type="button" data-v="8">8</button></div></div>
         <div class="fields">
-          <div class="field"><label class="f" for="start">Start time</label><input type="time" id="start"></div>
-          <div class="field"><label class="f" for="cutoff">Wait for late arrivals (min)</label><input type="number" id="cutoff" min="0" max="90" inputmode="numeric"></div>
+          <div><label class="f" for="start">Start time</label><input type="time" id="start"></div>
+          <div><label class="f" for="cutoff">Wait for late arrivals (min)</label><input type="number" id="cutoff" min="0" max="90" inputmode="numeric"></div>
         </div>
       </div>
 
-      <div class="card sect">
-        <h2 style="margin:0">Packs</h2>
-        <div class="field" id="bringWrap"><label style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px"><input type="checkbox" id="bring" style="width:22px;height:22px"> Everyone brings their own prerelease kit</label></div>
-        <div class="field" id="packsWrap">
+      <div class="card">
+        <h2>Packs</h2>
+        <div id="bringWrap"><label style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px"><input type="checkbox" id="bring" style="width:22px;height:22px"> Everyone brings their own prerelease kit</label></div>
+        <div id="packsWrap">
           <label class="f" for="packs">Packs on hand</label>
           <input type="number" id="packs" min="0" max="300" inputmode="numeric">
-          <div class="btns" style="margin-top:8px"><button type="button" class="btn sm" data-packs="30">Booster box (30)</button><button type="button" class="btn sm" data-packs="36">Box of 36</button><button type="button" class="btn sm" data-packs="12">Draft Night box (12)</button><button type="button" class="btn sm" data-packs="60">Two boxes (60)</button></div>
+          <div class="btns tight" style="margin-top:8px"><button type="button" class="btn sm" data-packs="30">Booster box (30)</button><button type="button" class="btn sm" data-packs="36">Box of 36</button><button type="button" class="btn sm" data-packs="12">Draft Night box (12)</button><button type="button" class="btn sm" data-packs="60">Two boxes (60)</button></div>
         </div>
         <div class="fields">
-          <div class="field" id="pickWrap"><span class="f">Cards per pick</span><div class="seg" data-k="pick"><button type="button" data-v="auto">Auto</button><button type="button" data-v="1">One</button><button type="button" data-v="2">Two</button></div></div>
-          <div class="field" id="perWrap"><label class="f" for="perDrafter">Packs per drafter</label><input type="number" id="perDrafter" min="1" max="5" inputmode="numeric"></div>
-          <div class="field"><label class="f" for="pool" id="poolLbl">Packs per sealed pool</label><input type="number" id="pool" min="2" max="10" inputmode="numeric"></div>
+          <div id="pickWrap"><span class="f">Cards per pick</span><div class="seg" data-k="pick"><button type="button" data-v="auto">Auto</button><button type="button" data-v="1">One</button><button type="button" data-v="2">Two</button></div></div>
+          <div id="perWrap"><label class="f" for="perDrafter">Packs per drafter</label><input type="number" id="perDrafter" min="1" max="5" inputmode="numeric"></div>
+          <div><label class="f" for="pool" id="poolLbl">Packs per sealed pool</label><input type="number" id="pool" min="2" max="10" inputmode="numeric"></div>
         </div>
         <p class="mute small" id="pickNote"></p>
       </div>
 
-      <div class="card sect">
-        <h2 style="margin:0">Matches</h2>
+      <div class="card">
+        <h2>Matches</h2>
         <div class="fields">
-          <div class="field"><span class="f">Match length</span><div class="seg" data-k="bestOf"><button type="button" data-v="3">Best of 3</button><button type="button" data-v="1">Best of 1</button></div></div>
-          <div class="field"><label class="f" for="roundMin">Minutes per round</label><input type="number" id="roundMin" min="10" max="120" inputmode="numeric"></div>
-          <div class="field"><span class="f">Rounds</span><div class="seg" data-k="rounds"><button type="button" data-v="auto">Auto</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div></div>
+          <div><span class="f">Match length</span><div class="seg" data-k="bestOf"><button type="button" data-v="3">Best of 3</button><button type="button" data-v="1">Best of 1</button></div></div>
+          <div><label class="f" for="roundMin">Minutes per round</label><input type="number" id="roundMin" min="10" max="120" inputmode="numeric"></div>
+          <div><span class="f">Rounds</span><div class="seg" data-k="rounds"><button type="button" data-v="auto">Auto</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div></div>
         </div>
       </div>
 
-      <div class="card sect">
-        <h2 style="margin:0">Extras</h2>
-        <div class="field"><span class="f">Colors</span><div class="seg" data-k="palette" id="pal"></div></div>
-        <div class="field"><label class="f" for="notes">Notes for players (shown on the game page)</label><textarea id="notes" maxlength="600" placeholder="e.g. Sleeve your double-faced cards. Pizza at 7."></textarea></div>
+      <div class="card">
+        <h2>Notes for players</h2>
+        <div><label class="f" for="notes">Shown on the game page</label><textarea id="notes" maxlength="600" placeholder="e.g. Sleeve your double-faced cards. Pizza at 7."></textarea></div>
       </div>
       <div class="btns"><button class="btn pri" type="submit" id="go">Create game</button><span class="err" id="ferr" role="alert"></span></div>
     </div>
 
     <aside class="sect">
-      <div class="card"><h2>The plan</h2><p id="verdict"></p><div id="plancards" class="sect"></div></div>
-      <div class="card"><h3>Every head count</h3><div class="tw"><table class="stack" id="counts"><thead><tr><th>Players</th><th>Pick</th><th class="num">Opened</th><th class="num">Left</th><th>Rounds</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h2>The plan</h2><p id="verdict"></p><div id="plancards" class="sect" style="gap:12px"></div></div>
+      <div class="card"><h3>Every head count</h3><div class="tw"><table class="stk" id="counts"><thead><tr><th>Players</th><th>Pick</th><th class="num">Opened</th><th class="num">Left</th><th>Rounds</th></tr></thead><tbody></tbody></table></div></div>
       <div class="card"><h3>Timeline</h3><div class="tl" id="tl"></div></div>
     </aside>
   </form>

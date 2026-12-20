@@ -55,12 +55,25 @@ test('round-1 bye goes to the last arrival', () => {
   assert.equal(C.nameOf(g, bye.a), 'P7');
 });
 
-test('draft round 1 pairs straight across the table', () => {
+test('round 1 pairs everyone once, bye to the last arrival', () => {
   const g = game(8);
   C.apply(g, { type: 'startDraft' }, true);
   C.apply(g, { type: 'startBuild' }, true);
   C.apply(g, { type: 'pair' }, true);
-  g.rnds[0].pairs.forEach(m => assert.equal(Math.abs(g.seats.indexOf(m.a) - g.seats.indexOf(m.b)), 4));
+  const ids = g.rnds[0].pairs.flatMap(m => [m.a, m.b]);
+  assert.equal(new Set(ids).size, 8);
+});
+
+test('set list: newest first, upcoming sets appear a week before prerelease', () => {
+  const names = d => C.availableSets(d).map(s => s.name);
+  assert.equal(names('2026-12-20')[0], 'Star Trek');
+  assert.ok(!names('2027-01-21').includes('Nauctis: The Sunken Realm'));
+  assert.equal(names('2027-01-22')[0], 'Nauctis: The Sunken Realm');
+  const all = C.availableSets('2030-01-01');
+  for (let i = 1; i < all.length; i++) assert.ok(all[i - 1].release >= all[i].release);
+  const nau = C.SETS.find(s => s.name.startsWith('Nauctis'));
+  assert.equal(C.isPrereleaseSeason(nau, '2027-01-22'), true);
+  assert.equal(C.isPrereleaseSeason(nau, '2027-02-05'), false);
 });
 
 test('4-player draft defaults to Pick-Two and 2 rounds; 5+ to pick one and 3 rounds', () => {
@@ -129,7 +142,6 @@ test('late joiners during a draft get a sealed pool', () => {
   C.apply(g, { type: 'join', name: 'Latecomer' }, false);
   const p = g.players.at(-1);
   assert.equal(p.late, true);
-  assert.equal(g.seats.includes(p.id), false);
   assert.equal(C.packPlan(g).used, 6 * 3 + 6);
 });
 

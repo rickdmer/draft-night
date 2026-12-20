@@ -17,9 +17,9 @@ function render() {
   $('#mine').hidden = !list.length;
   $('#mylist').innerHTML = list.map(g => `
     <div class="card">
-      <h3 style="margin-bottom:4px"><a href="/game?game=${esc(g.id)}">${esc(g.set)}</a></h3>
+      <h3><a href="/game?game=${esc(g.id)}">${esc(g.set)}</a></h3>
       <p class="mute small">${g.format === 'sealed' ? 'Prerelease sealed' : 'Draft'} · ${new Date(g.created).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} · code ${esc(g.id)}${hostKey(g.id) ? ' · you host' : ''}</p>
-      <div class="btns" style="margin-top:6px"><a class="btn sm" href="/game?game=${esc(g.id)}">Open</a><button class="btn sm" data-forget="${esc(g.id)}">Remove from list</button></div>
+      <div class="btns tight"><a class="btn sm" href="/game?game=${esc(g.id)}">Open</a><button class="btn sm" data-forget="${esc(g.id)}">Remove from list</button></div>
     </div>`).join('');
 }
 

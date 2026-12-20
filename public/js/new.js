@@ -1,24 +1,41 @@
-import { $, $$, esc, api, store, rememberGame, setPalette, syncSeg } from './ui.js';
-import { defaults, cleanSettings, packPlan, roundsFor, timeline, clock, SET_SUGGESTIONS, PALETTES, guessPalette, autoPrizes, pickFor } from './core.js';
+import { $, esc, api, store, rememberGame, syncSeg } from './ui.js';
+import { defaults, cleanSettings, packPlan, roundsFor, timeline, clock, availableSets, isPrereleaseSeason, localISO, autoPrizes, pickFor } from './core.js';
 
+const today = localISO();
+const sets = availableSets(today);
+const OTHER = '__other';
 const last = store.get('dn:lastSettings', {});
-const S = { ...defaults(), ...cleanSettings(last), set: defaults().set, palette: guessPalette(defaults().set) };
-let paletteTouched = false;
+const S = { ...defaults(), ...cleanSettings(last), set: sets[0]?.name || defaults().set };
+let formatTouched = false;
 
-$('#sets').innerHTML = SET_SUGGESTIONS.map(s => `<option value="${esc(s)}">`).join('');
-$('#pal').innerHTML = Object.entries(PALETTES).map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join('');
+const fmtDate = iso => new Date(`${iso}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+$('#setpick').innerHTML = sets.map((s, i) => {
+  const tag = isPrereleaseSeason(s, today) ? (today < s.prerelease ? ` (prerelease ${fmtDate(s.prerelease)})` : ' (prerelease now)') : i === 0 ? ' (newest)' : '';
+  return `<option value="${esc(s.name)}">${esc(s.name)}${tag}</option>`;
+}).join('') + `<option value="${OTHER}">Other set…</option>`;
 
-const fields = ['set', 'start', 'cutoff', 'packs', 'perDrafter', 'pool', 'roundMin', 'notes'];
+const fields = ['start', 'cutoff', 'packs', 'perDrafter', 'pool', 'roundMin', 'notes'];
 function fill() {
   fields.forEach(k => { const el = $('#' + k); if (document.activeElement !== el) el.value = S[k]; });
   $('#bring').checked = S.bring;
 }
 
+function setChosen(name) {
+  const known = sets.find(s => s.name === name);
+  $('#otherWrap').hidden = !!known;
+  const note = $('#setNote');
+  if (known && isPrereleaseSeason(known, today)) {
+    note.hidden = false;
+    note.textContent = `Prerelease weekend starts ${fmtDate(known.prerelease)}; the set is out ${fmtDate(known.release)}.${formatTouched ? '' : ' Switched the format to prerelease sealed.'}`;
+    if (!formatTouched) S.format = 'sealed';
+  } else note.hidden = true;
+}
+
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 
 function render() {
   syncSeg(document, S);
-  setPalette(S.palette);
   const draft = S.format === 'draft';
   $('#pickWrap').hidden = $('#perWrap').hidden = !draft;
   $('#bringWrap').hidden = draft;
@@ -34,7 +51,7 @@ function render() {
   const figs = p.mode === 'bring'
     ? [[S.pool, 'packs each'], [n, 'kits'], [roundsFor(g, n), 'rounds']]
     : [[p.each, draft ? 'packs per drafter' : 'packs each'], [p.used, 'packs opened'], [p.left < 0 ? `−${-p.left}` : p.left, p.left < 0 ? 'packs short' : 'left for prizes']];
-  $('#figs').innerHTML = figs.map(([a, b]) => `<div style="text-align:center"><b style="display:block;font:800 clamp(30px,5vw,46px)/1 Fraunces,Georgia,serif;color:var(--hi1)">${esc(a)}</b><span class="small" style="color:var(--heroMute)">${esc(b)}</span></div>`).join('');
+  $('#figs').innerHTML = figs.map(([a, b]) => `<div style="text-align:center"><b style="display:block;font:800 clamp(30px,5vw,46px)/1 Fraunces,Georgia,serif;color:var(--gold)">${esc(a)}</b><span class="small" style="color:var(--heroMute)">${esc(b)}</span></div>`).join('');
 
   let verdict, cards = [];
   if (p.mode === 'bring') {
@@ -49,10 +66,10 @@ function render() {
       : `${n} players × ${S.pool} packs = ${p.used} of ${S.packs}. ${plural(p.left, 'pack')} left for prizes.`;
   }
   const prizes = Array.isArray(S.prizes) ? S.prizes : autoPrizes(Math.max(0, p.left), n);
-  cards.push(['Prizes', prizes.length ? prizes.map((x, i) => `${['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][i]} ${x}`).join(' · ') : 'No leftover packs. Everyone keeps what they open.']);
+  cards.push(['Prizes', prizes.length ? prizes.map((x, i) => `${ORD[i]} ${x}`).join(' · ') : 'No leftover packs. Everyone keeps what they open.']);
   cards.push(['Byes', n % 2 ? 'Odd count: one player sits out each round with a free 2–0 win. Round 1 goes to the last to arrive.' : 'Even count: no byes unless someone is late or drops.']);
   $('#verdict').textContent = verdict;
-  $('#plancards').innerHTML = cards.map(([h, t, w]) => `<div class="${w ? 'card warn' : ''}"><h3 style="margin-bottom:2px">${h}</h3><p style="margin:0">${esc(t)}</p></div>`).join('');
+  $('#plancards').innerHTML = cards.map(([h, t, w]) => `<div class="${w ? 'card warn' : 'stack'}" style="gap:4px"><h3>${h}</h3><p>${esc(t)}</p></div>`).join('');
 
   $('#counts tbody').innerHTML = [4, 5, 6, 7, 8].map(k => {
     const q = packPlan(g, k, 0);
@@ -64,13 +81,20 @@ function render() {
   $('#tl').innerHTML = st.map(s => `<div class="row"><span>${s.label}<small>${clock(S.start, s.at)} – ${clock(S.start, s.at + s.min)}</small></span><div class="bar"><i class="${s.play ? 'g' : ''}" style="left:${(s.at / tot) * 100}%;width:${(s.min / tot) * 100}%"></i></div></div>`).join('') + `<p class="mute small">Done around ${clock(S.start, tot)}.</p>`;
 }
 
+$('#setpick').addEventListener('change', e => {
+  const v = e.target.value;
+  if (v === OTHER) { S.set = $('#set').value.trim(); setChosen(null); $('#set').focus(); }
+  else { S.set = v; setChosen(v); }
+  render();
+});
+
 document.addEventListener('click', e => {
   const sb = e.target.closest('.seg[data-k] button');
   if (sb) {
     const k = sb.parentElement.dataset.k; let v = sb.dataset.v;
     if (['expected', 'bestOf'].includes(k) || (['pick', 'rounds'].includes(k) && v !== 'auto')) v = Number(v);
     if (k === 'bestOf' && v !== S.bestOf) S.roundMin = v === 1 ? 25 : 50;
-    if (k === 'palette') paletteTouched = true;
+    if (k === 'format') { formatTouched = true; $('#setNote').textContent = $('#setNote').textContent.replace(' Switched the format to prerelease sealed.', ''); }
     S[k] = v; fill(); render(); return;
   }
   const pk = e.target.closest('[data-packs]');
@@ -80,11 +104,11 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const k = e.target.id;
   if (k === 'bring') S.bring = e.target.checked;
+  else if (k === 'set') S.set = e.target.value;
   else if (fields.includes(k)) {
     const v = e.target.value;
     if (e.target.type === 'number') { if (v === '') return; Object.assign(S, cleanSettings({ [k]: v }, S)); }
     else S[k] = v;
-    if (k === 'set' && !paletteTouched) S.palette = guessPalette(v);
   }
   render();
 });
@@ -92,10 +116,11 @@ document.addEventListener('input', e => {
 $('#f').addEventListener('submit', async e => {
   e.preventDefault();
   $('#ferr').textContent = '';
+  if (!S.set.trim()) { $('#ferr').textContent = 'Type the set name.'; $('#set').focus(); return; }
   const btn = $('#go'); btn.disabled = true; btn.textContent = 'Creating…';
   try {
     const settings = cleanSettings(S);
-    store.set('dn:lastSettings', { ...settings, set: undefined, notes: undefined });
+    store.set('dn:lastSettings', { ...settings, set: undefined, notes: undefined, format: undefined });
     const { id, key } = await api('/api/games', { method: 'POST', body: settings });
     store.set(`dn:key:${id}`, key);
     rememberGame({ id, set: settings.set, format: settings.format, created: Date.now() }, { host: true });
@@ -106,5 +131,7 @@ $('#f').addEventListener('submit', async e => {
   }
 });
 
+$('#setpick').value = S.set;
+setChosen(S.set);
 fill();
 render();

@@ -1,73 +1,54 @@
 <!doctype html>
-<html lang="en" data-palette="abyss">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Draft night</title>
-<meta name="description" content="Run Magic: The Gathering draft and prerelease nights at home: pack math, seating, pairings, a shared round timer and live standings.">
-<meta name="theme-color" content="#0b3a4a">
+<meta name="description" content="Run Magic: The Gathering draft and prerelease nights at home: pack math, pairings, a shared round timer and live standings.">
+<meta name="theme-color" content="#3b1f4f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="band hero">
+<header class="hero">
   <div class="wrap">
     <div class="top">
-      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--hi2)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--hi1)" transform="rotate(8 20 14)"/></svg>Draft night</a>
+      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--coral)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--gold)" transform="rotate(8 20 14)"/></svg>Draft night</a>
       <nav class="nav"><a href="/" aria-current="page">Home</a><a href="/new">New game</a><a href="/rules">Rules</a></nav>
     </div>
-    <div class="hgrid">
-      <div>
+    <div class="hgrid" style="align-items:center">
+      <div class="stack">
         <h1>Draft and prerelease nights at home</h1>
-        <p class="lead">Plan the packs, seat the table, and run the rounds. Everyone follows along on their phone: one link shows the timer, pairings and standings, and players report their own results.</p>
+        <p class="lead">Plan the packs and run the rounds. Everyone follows along on their phone: one link shows the timer, pairings and standings, and players report their own results.</p>
         <div class="btns"><a class="btn pri" href="/new">Start a new game</a><a class="btn" href="/rules">House rules</a></div>
-        <form id="join" class="btns" autocomplete="off">
-          <label class="f" for="code" style="flex-basis:100%;margin:8px 0 0;color:var(--heroMute)">Got a game code?</label>
-          <input type="text" id="code" placeholder="e.g. k7m2qa" maxlength="40" style="max-width:14em" aria-label="Game code">
-          <button class="btn" type="submit">Join</button>
-        </form>
       </div>
-      <svg viewBox="0 0 360 300" role="img" aria-label="Cards fanned around a table" style="width:100%;max-width:460px;justify-self:center">
-        <ellipse cx="180" cy="250" rx="150" ry="26" fill="#00000030"/>
-        <ellipse cx="180" cy="160" rx="150" ry="110" fill="var(--table)"/>
-        <ellipse cx="180" cy="160" rx="134" ry="96" fill="none" stroke="var(--tableInk)" stroke-opacity=".15" stroke-width="3"/>
-        <g stroke="var(--tableInk)" stroke-width="2">
-          <rect x="80" y="110" width="58" height="82" rx="7" fill="#fff" transform="rotate(-18 109 151)"/>
-          <rect x="122" y="96" width="58" height="82" rx="7" fill="var(--hi2)" transform="rotate(-6 151 137)"/>
-          <rect x="166" y="92" width="58" height="82" rx="7" fill="#fff" transform="rotate(6 195 133)"/>
-          <rect x="208" y="102" width="58" height="82" rx="7" fill="var(--hero)" transform="rotate(18 237 143)"/>
-        </g>
-        <circle cx="132" cy="148" r="12" fill="var(--hi1)" stroke="var(--tableInk)" stroke-width="2" transform="rotate(-6 151 137)"/>
-        <path d="M188 120 l7 -12 l7 12 l-7 12z" fill="var(--hi2)" stroke="var(--tableInk)" stroke-width="2" transform="rotate(6 195 133)"/>
-        <g fill="#fff" stroke="var(--tableInk)" stroke-width="2"><circle cx="40" cy="150" r="16"/><circle cx="320" cy="150" r="16"/><circle cx="110" cy="54" r="16"/><circle cx="250" cy="54" r="16"/><circle cx="110" cy="262" r="16"/><circle cx="250" cy="262" r="16"/></g>
-      </svg>
+      <form id="join" class="dark" autocomplete="off">
+        <h2><label for="code">Join a game</label></h2>
+        <p style="color:var(--heroMute)">Type the code your host shared, or paste their link.</p>
+        <div class="inline"><input type="text" id="code" placeholder="e.g. k7m2qa" maxlength="200"><button class="btn pri" type="submit">Join</button></div>
+      </form>
     </div>
   </div>
 </header>
 
-<main>
-  <section class="band" id="mine" hidden>
-    <div class="wrap">
-      <h2>Your games</h2>
-      <div class="cards" id="mylist"></div>
-    </div>
+<main class="wrap page">
+  <section class="stack" id="mine" hidden>
+    <h2>Your games</h2>
+    <div class="cards" id="mylist"></div>
   </section>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>How a night runs</h2>
-      <ol class="steps">
-        <li><h3>Create the game</h3><p>Pick the set, draft or prerelease sealed, and how many packs you have. The plan shows pack math, prize packs and a timeline for 4 to 8 players.</p></li>
-        <li><h3>Share the link</h3><p>Players scan the QR code and add their name as they arrive. Arrival order matters: the last to arrive takes the round-1 bye if the count is odd.</p></li>
-        <li><h3>Draft or open</h3><p>The site shuffles seats and shows passing directions. Four-player pods use Pick-Two by default. Late arrivals get a sealed pool from the leftovers.</p></li>
-        <li><h3>Play the rounds</h3><p>Swiss pairings, a shared round timer, results reported from each player's phone, and standings that spell out every tiebreak.</p></li>
-      </ol>
-    </div>
+  <section class="stack">
+    <h2>How a night runs</h2>
+    <ol class="steps">
+      <li><h3>Create the game</h3><p>Pick the set, draft or prerelease sealed, and how many packs you have. The plan shows pack math, prize packs and a timeline for 4 to 8 players.</p></li>
+      <li><h3>Share the link</h3><p>Players scan the QR code and add their name as they arrive. If the count ends up odd, the last to arrive takes the round-1 bye.</p></li>
+      <li><h3>Draft or open</h3><p>Sit wherever you like. The page shows which way each pack passes. Four-player pods use Pick-Two by default, and late arrivals get a sealed pool from the leftovers.</p></li>
+      <li><h3>Play the rounds</h3><p>Swiss pairings, a shared round timer, results reported from each player's phone, and standings that spell out every tiebreak.</p></li>
+    </ol>
   </section>
 </main>
-<footer class="band foot"><div class="wrap">Unofficial fan tool. Magic: The Gathering is a trademark of Wizards of the Coast.</div></footer>
+<footer class="wrap foot">Unofficial fan tool. Magic: The Gathering is a trademark of Wizards of the Coast.</footer>
 <script type="module" src="/js/home.js"></script>
 </body>
 </html>

@@ -48,8 +48,6 @@ export const mmss = ms => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
 };
 
-export function setPalette(p) { document.documentElement.dataset.palette = p || 'abyss'; }
-
 // Segmented button groups: <div class="seg" data-k="key"><button data-v="..">
 export function syncSeg(root, values) {
   $$('.seg[data-k]', root).forEach(g => $$('button', g).forEach(b => b.setAttribute('aria-pressed', String(String(values[g.dataset.k]) === b.dataset.v))));

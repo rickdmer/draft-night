@@ -1,42 +1,40 @@
 <!doctype html>
-<html lang="en" data-palette="abyss">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>House rules · Draft night</title>
-<meta name="theme-color" content="#0b3a4a">
+<meta name="theme-color" content="#3b1f4f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="band hero">
-  <div class="wrap">
-    <div class="top">
-      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--hi2)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--hi1)" transform="rotate(8 20 14)"/></svg>Draft night</a>
+<header class="hero">
+  <div class="wrap stack">
+    <div class="top" style="margin:0">
+      <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="15" height="21" rx="3" fill="var(--coral)" transform="rotate(-12 11 17)"/><rect x="12" y="4" width="15" height="21" rx="3" fill="var(--gold)" transform="rotate(8 20 14)"/></svg>Draft night</a>
       <nav class="nav"><a href="/">Home</a><a href="/new">New game</a><a href="/rules" aria-current="page">Rules</a></nav>
     </div>
     <h1>House rules, ready to read out</h1>
     <p class="lead">Casual rules that follow Wizards' Limited formats and the Magic Tournament Rules, trimmed for a kitchen table.</p>
-    <nav class="btns" aria-label="Sections"><a class="btn sm" href="#draft">Draft</a><a class="btn sm" href="#sealed">Sealed</a><a class="btn sm" href="#build">Building</a><a class="btn sm" href="#matches">Matches</a><a class="btn sm" href="#ties">Tiebreakers</a><a class="btn sm" href="#late">Late arrivals</a></nav>
+    <nav class="btns tight" aria-label="Sections"><a class="btn sm" href="#draft">Draft</a><a class="btn sm" href="#sealed">Sealed</a><a class="btn sm" href="#build">Building</a><a class="btn sm" href="#matches">Matches</a><a class="btn sm" href="#ties">Tiebreakers</a><a class="btn sm" href="#late">Late arrivals</a></nav>
   </div>
 </header>
-<main class="band">
-  <div class="wrap sect">
-    <div class="cards">
-      <div class="card" id="draft"><h2>Booster draft</h2><p>Each player gets 3 packs. Open pack 1, take a card, and pass the rest to your left. Keep going until the pack is gone. Pack 2 passes right, pack 3 passes left again. No talking about picks, and keep your picks face down.</p><p>With 5 to 7 players, packs come back around to you. That's normal.</p></div>
-      <div class="card"><h2>Pick-Two (4 players)</h2><p>Wizards' official small-pod format. Same as a draft, but you take <b>two</b> cards from each pack before passing. You end up with about 42 cards, just like an 8-player draft. When a pack is down to one card, the next player takes it.</p><p>Officially it plays 2 rounds: round 1 is random, then winners play winners and the other two play each other. Want everyone to play everyone? Set rounds to 3.</p></div>
-      <div class="card" id="sealed"><h2>Prerelease sealed</h2><p>Each player opens 6 packs (a prerelease kit) and builds a deck from just those cards. The site can use your packs on hand or assume everyone brings their own kit. Short on packs? 5-pack pools still play fine.</p></div>
-      <div class="card" id="build"><h2>Building</h2><p>40 cards minimum, with as many basic lands as you like from the land station. 17 lands and 23 spells is a good start. You can play any number of copies of a card you opened. Everything else is your sideboard, and you can swap cards between games.</p><p>Usual time: 30 minutes after a draft, about 45 to open and build sealed.</p></div>
-      <div class="card" id="matches"><h2>Matches</h2><p>Best of three in 50 minutes, or best of one in about 25. The loser of each game picks who goes first in the next.</p><p><b>When time is called,</b> the active player finishes their turn, then 5 more turns are played in total. If nobody has won the match by then, it's a draw. (That's the Magic Tournament Rules end-of-round procedure.)</p></div>
-      <div class="card"><h2>Pairings and byes</h2><p>Swiss pairings: 3 rounds for 5 to 8 players. Round 1 drafts play straight across the table, so neighbours who fought over colours don't meet first. After that, players with the same record meet and nobody plays the same person twice.</p><p>With an odd count, one player gets a <b>bye</b> each round: a free 2–0 win. Round 1's bye goes to the last person to arrive. Later byes go to the lowest-ranked player who has had the fewest.</p></div>
-      <div class="card" id="ties"><h2>Scoring and tiebreakers</h2><p>Match win 3 points, draw 1, loss 0. When players are tied on points, the standings use the official order:</p><ol style="padding-left:1.2em;margin:0 0 .7em"><li><b>Opponents' match-win %:</b> how well the people you played did overall. Beating strong players counts for more.</li><li><b>Game-win %:</b> the share of individual games you won.</li><li><b>Opponents' game-win %:</b> the same thing for your opponents.</li></ol><p>Each percentage counts as at least 33%, and byes don't count as opponents. Head-to-head isn't used. The standings table spells out which tiebreaker decided each tie. If players are still dead even, roll a die.</p></div>
-      <div class="card" id="late"><h2>Late arrivals</h2><p>The draft starts at the cutoff with whoever is there. Anyone later gets a sealed pool (6 packs by default) from the leftovers, builds while the draft finishes, and joins round 1. If they're the last to arrive and the count is odd, they take the round-1 bye.</p></div>
-      <div class="card"><h2>Prizes</h2><p>Everyone keeps the cards they open or draft. Leftover packs go to the top finishers, weighted toward first place. The host can set a different split.</p></div>
-    </div>
-    <p class="mute small">Sources: Wizards of the Coast's <a href="https://magic.wizards.com/en/formats/pick-two-draft">Pick-Two Draft</a> and <a href="https://magic.wizards.com/en/game-info/gameplay/formats/booster-draft">Booster Draft</a> format pages; the Magic Tournament Rules end-of-round procedure and tiebreakers (Appendix C).</p>
+<main class="wrap page">
+  <div class="cards">
+    <div class="card" id="draft"><h2>Booster draft</h2><p>Sit wherever you like. Each player gets 3 packs. Open pack 1, take a card, and pass the rest to your left (clockwise). Keep going until the pack is gone. Pack 2 passes right, pack 3 passes left again. No talking about picks, and keep your picks face down.</p><p>With 5 to 7 players, packs come back around to you. That's normal.</p></div>
+    <div class="card"><h2>Pick-Two (4 players)</h2><p>Wizards' official small-pod format. Same as a draft, but you take <b>two</b> cards from each pack before passing. You end up with about 42 cards, just like an 8-player draft. When a pack is down to one card, the next player takes it.</p><p>Officially it plays 2 rounds: round 1 is random, then winners play winners and the other two play each other. Want everyone to play everyone? Set rounds to 3.</p></div>
+    <div class="card" id="sealed"><h2>Prerelease sealed</h2><p>Each player opens 6 packs (a prerelease kit) and builds a deck from just those cards. The site can use your packs on hand or assume everyone brings their own kit. Short on packs? 5-pack pools still play fine.</p></div>
+    <div class="card" id="build"><h2>Building</h2><p>40 cards minimum, with as many basic lands as you like from the land station. 17 lands and 23 spells is a good start. You can play any number of copies of a card you opened. Everything else is your sideboard, and you can swap cards between games.</p><p>Usual time: 30 minutes after a draft, about 45 to open and build sealed.</p></div>
+    <div class="card" id="matches"><h2>Matches</h2><p>Best of three in 50 minutes, or best of one in about 25. The loser of each game picks who goes first in the next.</p><p><b>When time is called,</b> the active player finishes their turn, then 5 more turns are played in total. If nobody has won the match by then, it's a draw. (That's the Magic Tournament Rules end-of-round procedure.)</p></div>
+    <div class="card"><h2>Pairings and byes</h2><p>Swiss pairings: 3 rounds for 5 to 8 players. Round 1 is random. After that, players with the same record meet and nobody plays the same person twice.</p><p>With an odd count, one player gets a <b>bye</b> each round: a free 2–0 win. Round 1's bye goes to the last person to arrive. Later byes go to the lowest-ranked player who has had the fewest.</p></div>
+    <div class="card" id="ties"><h2>Scoring and tiebreakers</h2><p>Match win 3 points, draw 1, loss 0. When players are tied on points, the standings use the official order:</p><ol style="padding-left:1.2em"><li><b>Opponents' match-win %:</b> how well the people you played did overall. Beating strong players counts for more.</li><li><b>Game-win %:</b> the share of individual games you won.</li><li><b>Opponents' game-win %:</b> the same thing for your opponents.</li></ol><p>Each percentage counts as at least 33%, and byes don't count as opponents. Head-to-head isn't used. The standings table spells out which tiebreaker decided each tie. If players are still dead even, roll a die.</p></div>
+    <div class="card" id="late"><h2>Late arrivals</h2><p>The draft starts at the cutoff with whoever is there. Anyone later gets a sealed pool (6 packs by default) from the leftovers, builds while the draft finishes, and joins round 1. If they're the last to arrive and the count is odd, they take the round-1 bye.</p></div>
+    <div class="card"><h2>Prizes</h2><p>Everyone keeps the cards they open or draft. Leftover packs go to the top finishers, weighted toward first place. The host can set a different split.</p></div>
   </div>
+  <p class="mute small">Sources: Wizards of the Coast's <a href="https://magic.wizards.com/en/formats/pick-two-draft">Pick-Two Draft</a> and <a href="https://magic.wizards.com/en/game-info/gameplay/formats/booster-draft">Booster Draft</a> format pages; the Magic Tournament Rules end-of-round procedure and tiebreakers (Appendix C).</p>
 </main>
 </body>
 </html>

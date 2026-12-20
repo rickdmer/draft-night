@@ -5,28 +5,52 @@
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 8;
 
-export const SET_SUGGESTIONS = [
-  'Nauctis: The Sunken Realm',
-  'Lorwyn Eclipsed',
-  'Secrets of Strixhaven',
-  'Foundations',
+// Draftable sets with paper prerelease weekend and release dates.
+// A set shows up in the picker one week before its prerelease weekend.
+// Prerelease dates marked "est." are one week before release, which is
+// Wizards' usual schedule; update them once they're announced.
+export const SETS = [
+  { name: 'Zhalfir', prerelease: '2027-09-24', release: '2027-10-01' }, // est.
+  { name: 'Kamigawa: Titanbreach', prerelease: '2027-05-28', release: '2027-06-04' }, // est.
+  { name: 'Marvel: Darkhold Destiny', prerelease: '2027-04-02', release: '2027-04-09' }, // est.
+  { name: 'Nauctis: The Sunken Realm', prerelease: '2027-01-29', release: '2027-02-05' },
+  { name: 'Star Trek', prerelease: '2026-11-06', release: '2026-11-13' },
+  { name: 'Reality Fracture', prerelease: '2026-09-25', release: '2026-10-02' },
+  { name: 'The Hobbit', prerelease: '2026-08-07', release: '2026-08-14' },
+  { name: 'Marvel Super Heroes', prerelease: '2026-06-19', release: '2026-06-26' },
+  { name: 'Secrets of Strixhaven', prerelease: '2026-04-17', release: '2026-04-24' },
+  { name: 'Teenage Mutant Ninja Turtles', prerelease: '2026-02-27', release: '2026-03-06' },
+  { name: 'Lorwyn Eclipsed', prerelease: '2026-01-16', release: '2026-01-23' },
+  { name: 'Avatar: The Last Airbender', prerelease: '2025-11-14', release: '2025-11-21' },
+  { name: "Marvel's Spider-Man", prerelease: '2025-09-19', release: '2025-09-26' },
+  { name: 'Edge of Eternities', prerelease: '2025-07-25', release: '2025-08-01' },
+  { name: 'Final Fantasy', prerelease: '2025-06-06', release: '2025-06-13' },
+  { name: 'Tarkir: Dragonstorm', prerelease: '2025-04-04', release: '2025-04-11' },
+  { name: 'Aetherdrift', prerelease: '2025-02-07', release: '2025-02-14' },
+  { name: 'Foundations', prerelease: '2024-11-08', release: '2024-11-15' },
+  { name: 'Duskmourn: House of Horror', prerelease: '2024-09-20', release: '2024-09-27' },
+  { name: 'Bloomburrow', prerelease: '2024-07-26', release: '2024-08-02' },
+  { name: 'Modern Horizons 3', prerelease: '2024-06-07', release: '2024-06-14' },
+  { name: 'Outlaws of Thunder Junction', prerelease: '2024-04-12', release: '2024-04-19' },
+  { name: 'Murders at Karlov Manor', prerelease: '2024-02-02', release: '2024-02-09' },
 ];
 
-export const PALETTES = {
-  abyss: 'Deep sea',
-  twilight: 'Twilight',
-  ember: 'Ember',
-  grove: 'Grove',
-};
-
-export function guessPalette(set = '') {
-  const s = set.toLowerCase();
-  if (/nauctis|sunken|sea|ocean|tide|abyss/.test(s)) return 'abyss';
-  if (/lorwyn|shadowmoor|eclipse|night|moon/.test(s)) return 'twilight';
-  if (/fire|ember|forge|dragon|tarkir/.test(s)) return 'ember';
-  if (/grove|wild|bloom|forest|eldraine/.test(s)) return 'grove';
-  return 'abyss';
+// Today's date in the viewer's own time zone, as YYYY-MM-DD.
+export function localISO(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+export function addDays(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.toISOString().slice(0, 10);
+}
+// Sets that are out, plus any whose prerelease is a week away or closer,
+// newest first.
+export function availableSets(today = localISO()) {
+  return SETS.filter(s => addDays(s.prerelease, -7) <= today).sort((a, b) => b.release.localeCompare(a.release));
+}
+// True from a week before the prerelease until release day.
+export const isPrereleaseSeason = (s, today = localISO()) => !!s && addDays(s.prerelease, -7) <= today && today < s.release;
 
 export function defaults() {
   return {
@@ -45,7 +69,6 @@ export function defaults() {
     start: '18:00',
     cutoff: 15,
     prizes: 'auto',       // 'auto' | number[] by place
-    palette: 'abyss',
     notes: '',
   };
 }
@@ -82,15 +105,13 @@ export function cleanSettings(o = {}, base = defaults()) {
       s.prizes = arr.length ? arr : 'auto';
     }
   }
-  if (has('palette')) s.palette = PALETTES[o.palette] ? o.palette : 'abyss';
   if (has('notes')) s.notes = String(o.notes ?? '').slice(0, 600);
   return s;
 }
 
 export function newGame(id, opts = {}) {
   const s = { ...defaults(), ...cleanSettings(opts) };
-  if (!opts.palette) s.palette = guessPalette(s.set);
-  return { id, v: 1, created: Date.now(), ...s, players: [], seats: null, pickNow: null, phase: 'setup', rnds: [], timer: null };
+  return { id, v: 1, created: Date.now(), ...s, players: [], pickNow: null, phase: 'setup', rnds: [], timer: null };
 }
 
 // ---------- derived values ----------
@@ -219,18 +240,16 @@ function shuffle(a, rnd = Math.random) {
 }
 const mk = (a, b) => ({ a, b, ga: null, gb: null });
 
-// Round 1: draft pods play straight across the table; sealed is random.
-// With an odd count, the last person to arrive takes the bye.
+// Round 1: random pairings (people sit wherever they like). With an odd
+// count, the last person to arrive takes the bye.
 export function pairFirst(g, rnd = Math.random) {
   const act = active(g);
-  const seated = g.format === 'draft' && g.seats;
-  let order = seated ? g.seats.filter(id => act.some(p => p.id === id)) : shuffle(act.map(p => p.id), rnd);
-  if (seated) act.forEach(p => { if (!order.includes(p.id)) order.push(p.id); });
   let bye = null;
+  let order = act.map(p => p.id);
   if (order.length % 2) { bye = act[act.length - 1].id; order = order.filter(x => x !== bye); }
+  order = shuffle(order, rnd);
   const pairs = [];
-  if (seated) { const h = order.length / 2; for (let i = 0; i < h; i++) pairs.push(mk(order[i], order[i + h])); }
-  else for (let i = 0; i < order.length; i += 2) pairs.push(mk(order[i], order[i + 1]));
+  for (let i = 0; i < order.length; i += 2) pairs.push(mk(order[i], order[i + 1]));
   if (bye) pairs.push({ a: bye, b: null, ga: 2, gb: 0 });
   return pairs;
 }
@@ -318,7 +337,6 @@ export function apply(g, a, host, now = Date.now()) {
       needHost();
       if (g.rnds.length) fail('Pairings have started. Drop the player instead.');
       g.players = g.players.filter(p => p.id !== a.id);
-      if (g.seats) g.seats = g.seats.filter(id => id !== a.id);
       break;
     }
     case 'move': {
@@ -333,7 +351,6 @@ export function apply(g, a, host, now = Date.now()) {
       if (g.format !== 'draft') fail('Late pools only apply to drafts.');
       const p = player(a.id);
       p.late = !p.late;
-      if (g.seats) g.seats = p.late ? g.seats.filter(id => id !== p.id) : g.seats.includes(p.id) ? g.seats : [...g.seats, p.id];
       break;
     }
     case 'drop': {
@@ -356,15 +373,8 @@ export function apply(g, a, host, now = Date.now()) {
       if (g.phase !== 'setup') fail('The draft has already started.');
       const drafters = active(g).filter(p => !p.late);
       if (drafters.length < 2) fail('You need at least 2 drafters.');
-      g.seats = shuffle(drafters.map(p => p.id));
       g.pickNow = g.pick === 'auto' ? autoPick(drafters.length) : g.pick;
       g.phase = 'draft';
-      break;
-    }
-    case 'reseat': {
-      needHost();
-      if (g.phase !== 'draft') fail('Seats are locked once the draft is over.');
-      g.seats = shuffle(active(g).filter(p => !p.late).map(p => p.id));
       break;
     }
     case 'startBuild': {
@@ -448,7 +458,7 @@ export function apply(g, a, host, now = Date.now()) {
     }
     case 'reset': {
       needHost();
-      g.rnds = []; g.seats = null; g.pickNow = null; g.timer = null; g.phase = 'setup';
+      g.rnds = []; g.pickNow = null; g.timer = null; g.phase = 'setup';
       g.players.forEach(p => { p.dropped = false; });
       break;
     }
